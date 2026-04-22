@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<!-- saved from url=(0067)file:///C:/Users/smkmu/Downloads/family_tree_interactive_fixed.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Family Tree Builder</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 15px;
+        }
+
+        .main-container {
+            max-width: 1600px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 20px;
+            height: calc(100vh - 30px);
+        }
+
+        /* LEFT PANEL - INPUT FORM */
+        .panel {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px 15px 0 0;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .panel-content {
+            padding: 20px;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+            font-size: 13px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 13px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.3s;
+            width: 100%;
+        }
+
+        .btn-add {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            margin-bottom: 10px;
+        }
+
+        .btn-add:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-clear {
+            background: #f5f5f5;
+            color: #666;
+            border: 2px solid #e0e0e0;
+            margin-bottom: 10px;
+        }
+
+        .btn-clear:hover {
+            background: #efefef;
+        }
+
+        .btn-download {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-download:hover {
+            background: #218838;
+        }
+
+        .members-list {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 2px solid #eee;
+        }
+
+        .members-list h4 {
+            color: #667eea;
+            font-size: 12px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .member-item {
+            background: #f9f9f9;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            border-left: 3px solid #667eea;
+        }
+
+        .member-item.female {
+            border-left-color: #f5576c;
+        }
+
+        .member-item.male {
+            border-left-color: #00f2fe;
+        }
+
+        .member-info {
+            flex: 1;
+        }
+
+        .member-name {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .member-parent {
+            font-size: 11px;
+            color: #999;
+        }
+
+        .btn-delete {
+            background: #ff6b6b;
+            color: white;
+            padding: 4px 8px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .btn-delete:hover {
+            background: #ff5252;
+        }
+
+        /* RIGHT PANEL - TREE VIEW */
+        .tree-panel {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .tree-panel-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px 15px 0 0;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .tree-view {
+            padding: 30px;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .tree-node {
+            margin-bottom: 25px;
+            margin-left: 0;
+        }
+
+        .tree-node.nested {
+            margin-left: 40px;
+            padding-left: 20px;
+            border-left: 3px solid #667eea;
+        }
+
+        .person-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            min-width: 180px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            transition: all 0.3s;
+            margin-bottom: 12px;
+        }
+
+        .person-box:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .person-box.female {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            box-shadow: 0 4px 15px rgba(245, 87, 108, 0.4);
+        }
+
+        .person-box.female:hover {
+            box-shadow: 0 6px 20px rgba(245, 87, 108, 0.6);
+        }
+
+        .person-box.male {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            box-shadow: 0 4px 15px rgba(79, 172, 254, 0.4);
+        }
+
+        .person-box.male:hover {
+            box-shadow: 0 6px 20px rgba(79, 172, 254, 0.6);
+        }
+
+        .person-name {
+            font-weight: bold;
+            margin-bottom: 6px;
+            font-size: 15px;
+        }
+
+        .person-details {
+            font-size: 12px;
+            opacity: 0.9;
+            margin-bottom: 10px;
+        }
+
+        .add-child-btn {
+            background: rgba(255,255,255,0.3);
+            color: white;
+            padding: 6px 10px;
+            border: 1px solid rgba(255,255,255,0.5);
+            border-radius: 4px;
+            font-size: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            width: 100%;
+            transition: all 0.3s;
+        }
+
+        .add-child-btn:hover {
+            background: rgba(255,255,255,0.5);
+        }
+
+        .children-wrapper {
+            margin-top: 15px;
+            margin-left: 20px;
+            padding-left: 20px;
+            border-left: 3px solid #ddd;
+        }
+
+        .empty-tree {
+            text-align: center;
+            color: #999;
+            padding: 60px 20px;
+            font-size: 16px;
+        }
+
+        .empty-tree-icon {
+            font-size: 50px;
+            margin-bottom: 15px;
+        }
+
+        .quick-add {
+            background: #f0f4ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+        }
+
+        .quick-add h5 {
+            color: #667eea;
+            font-size: 12px;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        .quick-add p {
+            color: #666;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 1200px) {
+            .main-container {
+                grid-template-columns: 1fr;
+                height: auto;
+            }
+
+            .panel,
+            .tree-panel {
+                max-height: 600px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .panel-content,
+            .tree-view {
+                padding: 15px;
+            }
+
+            .person-box {
+                min-width: 140px;
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <!-- LEFT PANEL: INPUT FORM -->
+        <div class="panel">
+            <div class="panel-header">➕ Add Family Member</div>
+            <div class="panel-content">
+                <div class="quick-add">
+                    <h5>📋 Instructions</h5>
+                    <p>1. Enter person's name<br>2. Select gender<br>3. Choose parent (optional)<br>4. Click "Add Member"<br>5. Tree updates instantly!</p>
+                </div>
+
+                <form id="addMemberForm">
+                    <div class="form-group">
+                        <label>Name *</label>
+                        <input type="text" id="memberName" placeholder="Enter full name" required="">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Gender *</label>
+                        <select id="memberGender" required="">
+                            <option value="">Select Gender</option>
+                            <option value="male">Male</option>
+                            <option value="female">Female</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Parent Name (Leave empty for root)</label>
+                        <input type="text" id="memberParent" placeholder="Name of parent" list="parentsList">
+                        <datalist id="parentsList"><option value="Thirupurasundari[Great-GrandMother]"></option><option value="Pichamma"></option><option value="Subramanian"></option><option value="Lalitha"></option><option value="Uma"></option><option value="Madhura"></option></datalist>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Birth Year (Optional)</label>
+                        <input type="number" id="memberYear" placeholder="e.g., 1980" min="1900" max="2025">
+                    </div>
+
+                    <button type="button" class="btn btn-add" onclick="handleAddMember()">+ Add Member</button>
+                    <button type="button" class="btn btn-clear" onclick="clearForm()">Clear Form</button>
+                    <button type="button" class="btn btn-download" onclick="downloadData()">⬇️ Download Data</button>
+                </form>
+
+                <div class="members-list">
+                    <h4>👥 Added Members (<span id="memberCount">6</span>)</h4>
+                    <div id="membersList">
+                <div class="member-item female">
+                    <div class="member-info">
+                        <div class="member-name">Thirupurasundari[Great-GrandMother]</div>
+                        <div class="member-parent">
+                            Root member
+                            
+                        </div>
+                    </div>
+                    <button class="btn-delete" onclick="deleteMember(1776889379124)">✕</button>
+                </div>
+            
+                <div class="member-item female">
+                    <div class="member-info">
+                        <div class="member-name">Pichamma</div>
+                        <div class="member-parent">
+                            Child of: Thirupurasundari[Great-GrandMother]
+                            
+                        </div>
+                    </div>
+                    <button class="btn-delete" onclick="deleteMember(1776889398214)">✕</button>
+                </div>
+            
+                <div class="member-item male">
+                    <div class="member-info">
+                        <div class="member-name">Subramanian</div>
+                        <div class="member-parent">
+                            Child of: Thirupurasundari[Great-GrandMother]
+                            
+                        </div>
+                    </div>
+                    <button class="btn-delete" onclick="deleteMember(1776889421742)">✕</button>
+                </div>
+            
+                <div class="member-item female">
+                    <div class="member-info">
+                        <div class="member-name">Lalitha</div>
+                        <div class="member-parent">
+                            Child of: Subramanian
+                            
+                        </div>
+                    </div>
+                    <button class="btn-delete" onclick="deleteMember(1776889445776)">✕</button>
+                </div>
+            
+                <div class="member-item female">
+                    <div class="member-info">
+                        <div class="member-name">Uma</div>
+                        <div class="member-parent">
+                            Child of: Subramanian
+                            
+                        </div>
+                    </div>
+                    <button class="btn-delete" onclick="deleteMember(1776889489878)">✕</button>
+                </div>
+            
+                <div class="member-item female">
+                    <div class="member-info">
+                        <div class="member-name">Madhura</div>
+                        <div class="member-parent">
+                            Child of: Lalitha
+                            
+                        </div>
+                    </div>
+                    <button class="btn-delete" onclick="deleteMember(1776889513755)">✕</button>
+                </div>
+            </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT PANEL: TREE VIEW -->
+        <div class="tree-panel">
+            <div class="tree-panel-header">🌳 Family Tree Preview</div>
+            <div class="tree-view" id="treeView">
+                <div class="tree-node ">
+                    <div class="person-box female">
+                        <div class="person-name">Thirupurasundari[Great-GrandMother]</div>
+                        <div class="person-details">
+                            Female
+                            
+                        </div>
+                        <button class="add-child-btn" onclick="addChildOf(&#39;Thirupurasundari[Great-GrandMother]&#39;)" title="Add child of this person">
+                            + Add Child
+                        </button>
+                    </div>
+            <div class="children-wrapper">
+                <div class="tree-node nested">
+                    <div class="person-box female">
+                        <div class="person-name">Pichamma</div>
+                        <div class="person-details">
+                            Female
+                            
+                        </div>
+                        <button class="add-child-btn" onclick="addChildOf(&#39;Pichamma&#39;)" title="Add child of this person">
+                            + Add Child
+                        </button>
+                    </div>
+            </div>
+                <div class="tree-node nested">
+                    <div class="person-box male">
+                        <div class="person-name">Subramanian</div>
+                        <div class="person-details">
+                            Male
+                            
+                        </div>
+                        <button class="add-child-btn" onclick="addChildOf(&#39;Subramanian&#39;)" title="Add child of this person">
+                            + Add Child
+                        </button>
+                    </div>
+            <div class="children-wrapper">
+                <div class="tree-node nested">
+                    <div class="person-box female">
+                        <div class="person-name">Lalitha</div>
+                        <div class="person-details">
+                            Female
+                            
+                        </div>
+                        <button class="add-child-btn" onclick="addChildOf(&#39;Lalitha&#39;)" title="Add child of this person">
+                            + Add Child
+                        </button>
+                    </div>
+            <div class="children-wrapper">
+                <div class="tree-node nested">
+                    <div class="person-box female">
+                        <div class="person-name">Madhura</div>
+                        <div class="person-details">
+                            Female
+                            
+                        </div>
+                        <button class="add-child-btn" onclick="addChildOf(&#39;Madhura&#39;)" title="Add child of this person">
+                            + Add Child
+                        </button>
+                    </div>
+            </div></div></div>
+                <div class="tree-node nested">
+                    <div class="person-box female">
+                        <div class="person-name">Uma</div>
+                        <div class="person-details">
+                            Female
+                            
+                        </div>
+                        <button class="add-child-btn" onclick="addChildOf(&#39;Uma&#39;)" title="Add child of this person">
+                            + Add Child
+                        </button>
+                    </div>
+            </div></div></div></div></div></div>
+        </div>
+    </div>
+
+    <script>
+        let familyMembers = [];
+
+        // Load data from localStorage
+        function loadData() {
+            const stored = localStorage.getItem('familyMembers');
+            if (stored) {
+                familyMembers = JSON.parse(stored);
+            }
+        }
+
+        // Save data to localStorage
+        function saveData() {
+            localStorage.setItem('familyMembers', JSON.stringify(familyMembers));
+        }
+
+        function handleAddMember() {
+            const name = document.getElementById('memberName').value.trim();
+            const gender = document.getElementById('memberGender').value;
+            const parent = document.getElementById('memberParent').value.trim() || null;
+            const year = document.getElementById('memberYear').value || null;
+
+            if (!name) {
+                alert('Please enter a name');
+                return;
+            }
+
+            if (!gender) {
+                alert('Please select a gender');
+                return;
+            }
+
+            // Check for duplicates
+            if (familyMembers.find(m => m.name.toLowerCase() === name.toLowerCase())) {
+                alert('This person already exists!');
+                return;
+            }
+
+            // Check if parent exists
+            if (parent && !familyMembers.find(m => m.name === parent)) {
+                alert('Parent "' + parent + '" does not exist. Add parent first!');
+                return;
+            }
+
+            const member = {
+                id: Date.now(),
+                name: name,
+                gender: gender,
+                parent: parent,
+                year: year ? parseInt(year) : null
+            };
+
+            familyMembers.push(member);
+            saveData();
+            updateDisplay();
+            clearForm();
+        }
+
+        function deleteMember(id) {
+            if (confirm('Delete this person and their children?')) {
+                const memberName = familyMembers.find(m => m.id === id).name;
+                
+                // Delete person and all their children
+                familyMembers = familyMembers.filter(m => {
+                    if (m.id === id) return false;
+                    if (m.parent === memberName) return false;
+                    return true;
+                });
+
+                saveData();
+                updateDisplay();
+            }
+        }
+
+        function clearForm() {
+            document.getElementById('memberName').value = '';
+            document.getElementById('memberGender').value = '';
+            document.getElementById('memberParent').value = '';
+            document.getElementById('memberYear').value = '';
+            document.getElementById('memberName').focus();
+        }
+
+        function updateParentsList() {
+            const datalist = document.getElementById('parentsList');
+            datalist.innerHTML = familyMembers
+                .map(m => `<option value="${m.name}">`)
+                .join('');
+        }
+
+        function updateMembersList() {
+            const list = document.getElementById('membersList');
+            const count = document.getElementById('memberCount');
+            count.textContent = familyMembers.length;
+
+            if (familyMembers.length === 0) {
+                list.innerHTML = '<div style="color: #999; font-size: 12px;">No members yet</div>';
+                return;
+            }
+
+            list.innerHTML = familyMembers.map(member => `
+                <div class="member-item ${member.gender}">
+                    <div class="member-info">
+                        <div class="member-name">${member.name}</div>
+                        <div class="member-parent">
+                            ${member.parent ? 'Child of: ' + member.parent : 'Root member'}
+                            ${member.year ? ' (' + member.year + ')' : ''}
+                        </div>
+                    </div>
+                    <button class="btn-delete" onclick="deleteMember(${member.id})">✕</button>
+                </div>
+            `).join('');
+        }
+
+        function renderTreeNode(memberName, depth = 0) {
+            const member = familyMembers.find(m => m.name === memberName);
+            if (!member) return '';
+
+            const children = familyMembers.filter(m => m.parent === memberName);
+
+            let html = `
+                <div class="tree-node ${depth > 0 ? 'nested' : ''}">
+                    <div class="person-box ${member.gender}">
+                        <div class="person-name">${member.name}</div>
+                        <div class="person-details">
+                            ${member.gender.charAt(0).toUpperCase() + member.gender.slice(1)}
+                            ${member.year ? ' • ' + member.year : ''}
+                        </div>
+                        <button class="add-child-btn" onclick="addChildOf('${member.name.replace(/'/g, "\\'")}')" title="Add child of this person">
+                            + Add Child
+                        </button>
+                    </div>
+            `;
+
+            if (children.length > 0) {
+                html += '<div class="children-wrapper">';
+                children.forEach(child => {
+                    html += renderTreeNode(child.name, depth + 1);
+                });
+                html += '</div>';
+            }
+
+            html += '</div>';
+            return html;
+        }
+
+        function renderTree() {
+            const treeView = document.getElementById('treeView');
+
+            if (familyMembers.length === 0) {
+                treeView.innerHTML = `
+                    <div class="empty-tree">
+                        <div class="empty-tree-icon">👨‍👩‍👧‍👦</div>
+                        <div>Add family members to build your tree!</div>
+                    </div>
+                `;
+                return;
+            }
+
+            // Get root members (no parent)
+            const rootMembers = familyMembers.filter(m => !m.parent);
+
+            let treeHTML = '';
+            rootMembers.forEach(member => {
+                treeHTML += renderTreeNode(member.name, 0);
+            });
+
+            treeView.innerHTML = treeHTML || '<div class="empty-tree"><div class="empty-tree-icon">👨‍👩‍👧‍👦</div><div>No root members. Add someone without a parent!</div></div>';
+        }
+
+        function addChildOf(parentName) {
+            document.getElementById('memberParent').value = parentName;
+            document.getElementById('memberName').focus();
+            document.querySelector('.panel-content').scrollTop = 0;
+        }
+
+        function downloadData() {
+            const data = {
+                familyTree: familyMembers,
+                exportDate: new Date().toLocaleDateString(),
+                totalMembers: familyMembers.length
+            };
+
+            const json = JSON.stringify(data, null, 2);
+            const blob = new Blob([json], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `family-tree-${Date.now()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function updateDisplay() {
+            renderTree();
+            updateMembersList();
+            updateParentsList();
+        }
+
+        // Initialize on page load
+        window.addEventListener('load', function() {
+            loadData();
+            updateDisplay();
+        });
+    </script>
+
+
+</body></html>
